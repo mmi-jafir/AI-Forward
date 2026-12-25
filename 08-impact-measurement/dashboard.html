@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Forward: impact dashboard (fictional data)</title>
+<style>
+:root{--navy:#0B1020;--card:#121A2E;--edge:#2A3652;--mist:#F2F5FA;--mute:#9AA7BD;--cyan:#35D6E8;--L1:#35D6E8;--L2:#5B8CFF;--L3:#A78BFA;--L4:#FF7A70;
+--h:"Space Grotesk",Calibri,system-ui,sans-serif;--b:Inter,Calibri,system-ui,sans-serif;--m:"JetBrains Mono",Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--navy);color:var(--mist);font:14px/1.45 var(--b)}
+header{display:flex;gap:20px;align-items:center;flex-wrap:wrap;padding:12px 20px;border-bottom:1px solid var(--edge)}
+header svg{height:30px;width:auto}
+h1{font:600 18px var(--h)}
+.badge{margin-left:auto;font:12px var(--m);border:1px solid var(--mist);padding:4px 8px;text-transform:uppercase}
+.slicers{display:flex;gap:24px;flex-wrap:wrap;padding:10px 20px;background:var(--card);border-bottom:1px solid var(--edge)}
+.slicer{display:flex;gap:4px;align-items:center;flex-wrap:wrap}
+.tag{font:11px var(--m);color:var(--mute);text-transform:uppercase;margin-right:6px}
+button{font:13px var(--b);color:var(--mist);background:transparent;border:1px solid var(--edge);padding:4px 10px;cursor:pointer}
+button[aria-pressed=true]{background:var(--cyan);border-color:var(--cyan);color:var(--navy);font-weight:600}
+button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--mist);outline-offset:1px}
+main{padding:14px 20px 4px;min-height:560px}
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:12px}
+.v{background:var(--card);border:1px solid var(--edge);border-top:3px solid var(--cyan);padding:12px 14px;min-width:0}
+.w3{grid-column:span 3}.w6{grid-column:span 6}.w12{grid-column:span 12}
+h2{font:600 14px var(--h)}
+.sub{color:var(--mute);font-size:12px;margin-bottom:6px}
+.kpi b{display:block;font:600 34px var(--h);margin:2px 0}
+svg.c{width:100%;height:auto;display:block;font:11px var(--b)}
+svg.c text{fill:var(--mute)}svg.c text.val{fill:var(--mist);font-weight:600}
+.hit{fill:transparent;cursor:pointer}
+.leg{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--mute);margin-bottom:4px}
+.leg i{display:inline-block;width:10px;height:10px;margin-right:5px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:12.5px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:5px 8px;border-bottom:1px solid var(--edge);white-space:nowrap}
+th{font:11px var(--m);color:var(--mute);text-transform:uppercase;font-weight:400}
+nav{display:flex;gap:2px;padding:0 20px;border-top:1px solid var(--edge);margin-top:12px;flex-wrap:wrap;position:sticky;bottom:0;background:var(--navy)}
+nav button{border:0;border-top:3px solid transparent;padding:9px 16px;color:var(--mute)}
+nav button[aria-selected=true]{border-top-color:var(--cyan);color:var(--mist);background:var(--card);font-weight:600}
+footer{padding:8px 20px 14px;color:var(--mute);font-size:12px}
+#tip{position:fixed;display:none;pointer-events:none;background:var(--navy);border:1px solid var(--mist);padding:6px 9px;font-size:12px;white-space:pre;z-index:9}
+/* one 16:9 report page, scaled to the window */
+body{overflow:hidden}
+#report{position:absolute;width:1280px;height:720px;transform-origin:0 0;display:flex;flex-direction:column;background:var(--navy);overflow:hidden}
+header{padding:8px 20px;height:48px;flex:none}header svg{height:26px}
+.slicers{padding:7px 20px;height:44px;flex:none;flex-wrap:nowrap}.slicer{flex-wrap:nowrap}
+main{flex:1;min-height:0;padding:10px 20px 0}
+.grid{height:100%;gap:10px}
+.v{padding:8px 12px;overflow:hidden}
+.sub{margin-bottom:3px;font-size:11.5px}
+.kpi b{font-size:28px;line-height:1.15;margin:0}.kpi .sub{margin:0}
+.w3{grid-column:span 3}.w6{grid-column:span 6}.w12{grid-column:span 12}
+.p-overview{grid-template-rows:90px 1fr 160px}
+.p-learning{grid-template-rows:1fr 224px}
+.p-adoption,.p-impact{grid-template-rows:1fr 1fr}
+.p-table{grid-template-rows:1fr}
+th,td{padding:2.5px 8px}
+.p-table table{font-size:11px}.p-table th{font-size:10px;white-space:normal;vertical-align:bottom;line-height:1.2}.p-table th,.p-table td{padding:1px 5px;line-height:1.35}
+.pill{margin-left:8px;font-weight:600}
+.met{color:#4ADE80}.notyet{color:#FB8C24}
+.na{color:var(--mute)}
+nav{margin-top:8px;position:static;flex:none}nav button{padding:5px 16px}
+footer{padding:4px 20px 6px;font-size:10.5px;flex:none}
+/* narrow screens: ordinary scrolling page */
+body.flow{overflow:auto}
+.flow #report{position:static;width:auto;height:auto;transform:none!important;overflow:visible}
+.flow header,.flow .slicers{height:auto;flex-wrap:wrap}.flow .slicer{flex-wrap:wrap}
+.flow .grid{grid-template-rows:none;height:auto}.flow .v{grid-column:span 12;overflow:visible}.flow .kpi{grid-column:span 6}
+</style>
+</head>
+<body>
+<div id="report">
+<header><svg xmlns="http://www.w3.org/2000/svg" width="638" height="148" viewBox="0 0 637.56 148" xmlns:c2pa="http://c2pa.org/manifest"><polygon fill="#35D6E8" points="24.00,51.00 37.00,51.00 50.80,74.00 37.00,97.00 24.00,97.00 37.80,74.00"/><polygon fill="#5B8CFF" points="53.00,42.00 66.00,42.00 85.20,74.00 66.00,106.00 53.00,106.00 72.20,74.00"/><polygon fill="#A78BFA" points="82.00,33.00 95.00,33.00 119.60,74.00 95.00,115.00 82.00,115.00 106.60,74.00"/><polygon fill="#FF7A70" points="111.00,24.00 124.00,24.00 154.00,74.00 124.00,124.00 111.00,124.00 141.00,74.00"/><g fill="#F2F5FA"><path transform="translate(186.00,103) scale(0.08400,-0.08400)" d="M18 0 202 700H432L616 0H480L442 154H192L154 0ZM223 276H411L326 617H308Z"/><path transform="translate(239.26,103) scale(0.08400,-0.08400)" d="M66 0V700H198V0Z"/><path transform="translate(261.43,103) scale(0.08400,-0.08400)" d=""/><path transform="translate(282.77,103) scale(0.08400,-0.08400)" d="M66 0V700H506V580H198V411H482V291H198V0Z"/><path transform="translate(327.62,103) scale(0.08400,-0.08400)" d="M306 -14Q232 -14 173.0 16.0Q114 46 80.0 103.0Q46 160 46 240V256Q46 336 80.0 393.0Q114 450 173.0 480.0Q232 510 306 510Q380 510 439.0 480.0Q498 450 532.0 393.0Q566 336 566 256V240Q566 160 532.0 103.0Q498 46 439.0 16.0Q380 -14 306 -14ZM306 98Q364 98 402.0 135.5Q440 173 440 243V253Q440 323 402.5 360.5Q365 398 306 398Q248 398 210.0 360.5Q172 323 172 253V243Q172 173 210.0 135.5Q248 98 306 98Z"/><path transform="translate(379.03,103) scale(0.08400,-0.08400)" d="M70 0V496H194V440H212Q223 470 248.5 484.0Q274 498 308 498H368V386H306Q258 386 227.0 360.5Q196 335 196 282V0Z"/><path transform="translate(412.30,103) scale(0.08400,-0.08400)" d="M110 0 40 496H165L209 85H227L291 496H493L557 85H575L619 496H744L674 0H465L401 411H383L319 0Z"/><path transform="translate(478.15,103) scale(0.08400,-0.08400)" d="M224 -14Q171 -14 129.0 4.5Q87 23 62.5 58.5Q38 94 38 145Q38 196 62.5 230.5Q87 265 130.5 282.5Q174 300 230 300H366V328Q366 363 344.0 385.5Q322 408 274 408Q227 408 204.0 386.5Q181 365 174 331L58 370Q70 408 96.5 439.5Q123 471 167.5 490.5Q212 510 276 510Q374 510 431.0 461.0Q488 412 488 319V134Q488 104 516 104H556V0H472Q435 0 411.0 18.0Q387 36 387 66V67H368Q364 55 350.0 35.5Q336 16 306.0 1.0Q276 -14 224 -14ZM246 88Q299 88 332.5 117.5Q366 147 366 196V206H239Q204 206 184.0 191.0Q164 176 164 149Q164 122 185.0 105.0Q206 88 246 88Z"/><path transform="translate(526.70,103) scale(0.08400,-0.08400)" d="M70 0V496H194V440H212Q223 470 248.5 484.0Q274 498 308 498H368V386H306Q258 386 227.0 360.5Q196 335 196 282V0Z"/><path transform="translate(559.97,103) scale(0.08400,-0.08400)" d="M270 -14Q211 -14 159.5 15.5Q108 45 77.0 102.0Q46 159 46 240V256Q46 337 77.0 394.0Q108 451 159.0 480.5Q210 510 270 510Q315 510 345.5 499.5Q376 489 395.0 473.0Q414 457 424 439H442V700H568V0H444V60H426Q409 32 373.5 9.0Q338 -14 270 -14ZM308 96Q366 96 405.0 133.5Q444 171 444 243V253Q444 325 405.5 362.5Q367 400 308 400Q250 400 211.0 362.5Q172 325 172 253V243Q172 171 211.0 133.5Q250 96 308 96Z"/></g><metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTpjZDA1NTIzMy00MTE5LTQyNWMtOWZkZi1kMmU4YzkwYTM3M2MAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaEACevpLZA4ofk7LDunhQSoAAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDplNmQzOTliYi0wZjIyLTRkZTYtODhhZC0wZTgwZDM5MzI5YWVscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNo1VI6oVBsd+/CEKUSUNzRHQAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggfkt/niTkw0QQuw2zxi4cqHX4DmM9O3VzVbR+tNw0+uukZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaHz2wH6wII+LNwZ+yF5Ob10AAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYIP+oG02SgfNyCRd+8b/fiijXJ9i9NjMq7QSdYsOMCGoyZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GQvsZmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOmNkMDU1MjMzLTQxMTktNDI1Yy05ZmRmLWQyZThjOTBhMzczYy9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOjJlYzlmZGVkLWMzZmItNDRkZC04MzJhLWFmZDg3MzQ1YWQyN3JjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCB+S3+eJOTDRBC7DbPGLhyodfgOYz07dXNVtH603DT666JjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFggAW+i8dGmDYJ7O8mtnRdObLIYr8mR7M9+82svJBESC3uiY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFggRbC/EE91aOb4M7eiep7ZYPkX8qYrVkR0YJEzyU+yyFF0Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQDxJEc1VwC97I2eW+YjSRrnqU5srt4fvmnh1AOASsGi4DFv7eHCOc3wRPxTIDLKf/D48xRdv9ZX4X/tfTRLoS2s=</c2pa:manifest></metadata></svg><h1>Impact dashboard</h1><span class="badge">Fictional data</span></header>
+<div class="slicers">
+ <div class="slicer" id="sd" role="group" aria-label="Department"><span class="tag">// Department</span></div>
+ <div class="slicer" id="sl" role="group" aria-label="Level"><span class="tag">// Level</span></div>
+ <div class="slicer"><button id="tbl" aria-pressed="false">Show data table</button></div>
+</div>
+<main id="page"></main>
+<nav id="tabs" role="tablist"></nav>
+<footer>Illustrative snapshot at week 52 of a fictional, medium to large German company. Pilot figures are from week 19. Results are shown for groups only, never for named people. Department totals are weighted by group size and leave out groups too small to show.</footer>
+</div>
+<div id="tip"></div>
+<script>
+"use strict";
+const X={"depts": ["HR", "Sales", "Finance", "Marketing", "Customer service", "IT"], "rows": [{"department": "HR", "level": "L1", "weight": 8.0, "enrolled_pct": 97, "completed_pct": 88, "pass_pct": 87, "weekly_use_30d_pct": 66, "weekly_use_90d_pct": 69, "note": ""}, {"department": "HR", "level": "L2", "weight": 6.4, "enrolled_pct": 90, "completed_pct": 76, "pass_pct": 84, "weekly_use_30d_pct": 71, "weekly_use_90d_pct": 75, "note": ""}, {"department": "HR", "level": "L3", "weight": 0.96, "enrolled_pct": 84, "completed_pct": 70, "pass_pct": 81, "weekly_use_30d_pct": 78, "weekly_use_90d_pct": 82, "note": ""}, {"department": "HR", "level": "L4", "weight": 0.48, "enrolled_pct": null, "completed_pct": null, "pass_pct": null, "weekly_use_30d_pct": null, "weekly_use_90d_pct": null, "note": "Group too small to show"}, {"department": "Sales", "level": "L1", "weight": 24.0, "enrolled_pct": 93, "completed_pct": 84, "pass_pct": 83, "weekly_use_30d_pct": 72, "weekly_use_90d_pct": 73, "note": ""}, {"department": "Sales", "level": "L2", "weight": 19.2, "enrolled_pct": 86, "completed_pct": 72, "pass_pct": 80, "weekly_use_30d_pct": 77, "weekly_use_90d_pct": 79, "note": ""}, {"department": "Sales", "level": "L3", "weight": 2.88, "enrolled_pct": 80, "completed_pct": 66, "pass_pct": 77, "weekly_use_30d_pct": 84, "weekly_use_90d_pct": 86, "note": ""}, {"department": "Sales", "level": "L4", "weight": 1.44, "enrolled_pct": 73, "completed_pct": 59, "pass_pct": 74, "weekly_use_30d_pct": 89, "weekly_use_90d_pct": 91, "note": ""}, {"department": "Finance", "level": "L1", "weight": 12.0, "enrolled_pct": 98, "completed_pct": 91, "pass_pct": 89, "weekly_use_30d_pct": 56, "weekly_use_90d_pct": 62, "note": ""}, {"department": "Finance", "level": "L2", "weight": 9.6, "enrolled_pct": 93, "completed_pct": 79, "pass_pct": 86, "weekly_use_30d_pct": 61, "weekly_use_90d_pct": 68, "note": ""}, {"department": "Finance", "level": "L3", "weight": 1.44, "enrolled_pct": 87, "completed_pct": 73, "pass_pct": 83, "weekly_use_30d_pct": 68, "weekly_use_90d_pct": 75, "note": ""}, {"department": "Finance", "level": "L4", "weight": 0.72, "enrolled_pct": null, "completed_pct": null, "pass_pct": null, "weekly_use_30d_pct": null, "weekly_use_90d_pct": null, "note": "Group too small to show"}, {"department": "Marketing", "level": "L1", "weight": 12.0, "enrolled_pct": 95, "completed_pct": 86, "pass_pct": 85, "weekly_use_30d_pct": 81, "weekly_use_90d_pct": 78, "note": ""}, {"department": "Marketing", "level": "L2", "weight": 9.6, "enrolled_pct": 88, "completed_pct": 74, "pass_pct": 82, "weekly_use_30d_pct": 86, "weekly_use_90d_pct": 84, "note": ""}, {"department": "Marketing", "level": "L3", "weight": 1.44, "enrolled_pct": 82, "completed_pct": 68, "pass_pct": 79, "weekly_use_30d_pct": 93, "weekly_use_90d_pct": 91, "note": ""}, {"department": "Marketing", "level": "L4", "weight": 0.72, "enrolled_pct": 75, "completed_pct": 61, "pass_pct": 76, "weekly_use_30d_pct": 98, "weekly_use_90d_pct": 96, "note": ""}, {"department": "Customer service", "level": "L1", "weight": 30.0, "enrolled_pct": 82, "completed_pct": 73, "pass_pct": 79, "weekly_use_30d_pct": 52, "weekly_use_90d_pct": 55, "note": ""}, {"department": "Customer service", "level": "L2", "weight": 24.0, "enrolled_pct": 75, "completed_pct": 61, "pass_pct": 76, "weekly_use_30d_pct": 57, "weekly_use_90d_pct": 61, "note": ""}, {"department": "Customer service", "level": "L3", "weight": 3.6, "enrolled_pct": 69, "completed_pct": 55, "pass_pct": 73, "weekly_use_30d_pct": 64, "weekly_use_90d_pct": 68, "note": ""}, {"department": "Customer service", "level": "L4", "weight": 1.8, "enrolled_pct": null, "completed_pct": null, "pass_pct": null, "weekly_use_30d_pct": null, "weekly_use_90d_pct": null, "note": "Group too small to show"}, {"department": "IT", "level": "L1", "weight": 14.0, "enrolled_pct": 98, "completed_pct": 94, "pass_pct": 93, "weekly_use_30d_pct": 90, "weekly_use_90d_pct": 92, "note": ""}, {"department": "IT", "level": "L2", "weight": 11.2, "enrolled_pct": 96, "completed_pct": 82, "pass_pct": 90, "weekly_use_30d_pct": 95, "weekly_use_90d_pct": 98, "note": ""}, {"department": "IT", "level": "L3", "weight": 1.68, "enrolled_pct": 90, "completed_pct": 76, "pass_pct": 87, "weekly_use_30d_pct": 98, "weekly_use_90d_pct": 98, "note": ""}, {"department": "IT", "level": "L4", "weight": 0.84, "enrolled_pct": 83, "completed_pct": 69, "pass_pct": 84, "weekly_use_30d_pct": 98, "weekly_use_90d_pct": 98, "note": ""}], "dept": [{"department": "HR", "weight": 8, "access_pct": 97, "baseline_weekly_use_pct": 46, "safe_choice_before_pct": 58, "safe_choice_after_pct": 81, "data_mistakes_per_100": 3, "wrong_outputs_caught_per_100": 9}, {"department": "Sales", "weight": 24, "access_pct": 95, "baseline_weekly_use_pct": 58, "safe_choice_before_pct": 41, "safe_choice_after_pct": 74, "data_mistakes_per_100": 6, "wrong_outputs_caught_per_100": 12}, {"department": "Finance", "weight": 12, "access_pct": 98, "baseline_weekly_use_pct": 34, "safe_choice_before_pct": 71, "safe_choice_after_pct": 90, "data_mistakes_per_100": 2, "wrong_outputs_caught_per_100": 14}, {"department": "Marketing", "weight": 12, "access_pct": 96, "baseline_weekly_use_pct": 71, "safe_choice_before_pct": 47, "safe_choice_after_pct": 76, "data_mistakes_per_100": 5, "wrong_outputs_caught_per_100": 11}, {"department": "Customer service", "weight": 30, "access_pct": 89, "baseline_weekly_use_pct": 39, "safe_choice_before_pct": 49, "safe_choice_after_pct": 70, "data_mistakes_per_100": 7, "wrong_outputs_caught_per_100": 10}, {"department": "IT", "weight": 14, "access_pct": 99, "baseline_weekly_use_pct": 82, "safe_choice_before_pct": 83, "safe_choice_after_pct": 93, "data_mistakes_per_100": 2, "wrong_outputs_caught_per_100": 8}], "pilot": [{"department": "HR", "task": "Onboarding plan", "minutes_before": 95, "minutes_after": 65, "quality_before": 3.2, "quality_after": 3.8, "pilot_weekly_use_pct": 69, "pilot_l1_pass_pct": 87}, {"department": "Sales", "task": "Follow-up email", "minutes_before": 25, "minutes_after": 14, "quality_before": 3.4, "quality_after": 3.6, "pilot_weekly_use_pct": 74, "pilot_l1_pass_pct": 82}, {"department": "Finance", "task": "Variance commentary", "minutes_before": 120, "minutes_after": 104, "quality_before": 3.7, "quality_after": 3.8, "pilot_weekly_use_pct": 54, "pilot_l1_pass_pct": 90}]};
+const TABS=[["overview","Overview"],["learning","Learning"],["adoption","Adoption"],["impact","Impact and safety"]];
+const LV=["L1","L2","L3","L4"],LN={L1:"L1 AI Starter",L2:"L2 AI Adopter",L3:"L3 AI Connector",L4:"L4 AI Builder"};
+const S={tab:"overview",dept:"All",level:"All",table:false};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const rows=(d=S.dept,l=S.level)=>X.rows.filter(r=>(d==="All"||r.department===d)&&(l==="All"||r.level===l));
+function avg(list,k){const u=list.filter(r=>r[k]!=null),w=u.reduce((a,r)=>a+r.weight,0);return w?Math.round(u.reduce((a,r)=>a+r[k]*r.weight,0)/w):null}
+const depts=()=>S.dept==="All"?X.depts:[S.dept];
+const dp=()=>X.dept.filter(r=>S.dept==="All"||r.department===S.dept);
+const pil=()=>X.pilot.filter(r=>S.dept==="All"||r.department===S.dept);
+const pc=v=>v==null?"Not shown":v+"%";
+const lv=()=>S.level==="All"?"all levels":LN[S.level];
+const NOSPLIT=()=>S.level==="All"?"":" Not split by level.";
+function card(w,title,sub,body){return `<section class="v w${w}"><h2>${esc(title)}</h2><p class="sub">${esc(sub)}</p>${body}</section>`}
+function kpi(t,v,s){return `<section class="v w3 kpi"><h2>${esc(t)}</h2><b>${esc(v)}</b><p class="sub">${esc(s)}</p></section>`}
+const legend=ss=>`<div class="leg">${ss.map(s=>`<span><i style="background:${s.c}"></i>${esc(s.n)}</span>`).join("")}</div>`;
+function bar(x,y,w,h,c){const r=Math.min(4,w/2,h);return h<=0?"":`<path d="M${x},${y+h}v${r-h}q0,${-r} ${r},${-r}h${w-2*r}q${r},0 ${r},${r}v${h-r}z" fill="${c}"/>`}
+/* grouped columns: cats, series [{n,c,v:[],cs?}] */
+function cols(cats,series,{max=100,unit="%",pick=false,ticks=4,dec=0,wide=false,h:H=200}={}){
+ const W=wide?1210:590,L=34,T=16,B=26,ph=H-T-B,gw=(W-L)/cats.length,n=series.length,bw=Math.min(n===1?44:30,(gw*.8-2*(n-1))/n);
+ let s="";
+ for(let i=0;i<=ticks;i++){const y=T+ph-ph*i/ticks;s+=`<line x1="${L}" x2="${W}" y1="${y}" y2="${y}" stroke="#2A3652"/><text x="${L-6}" y="${y+4}" text-anchor="end">${+(max*i/ticks).toFixed(dec)}</text>`}
+ cats.forEach((cat,i)=>{const x0=L+gw*i+(gw-(bw*n+2*(n-1)))/2;
+  series.forEach((se,j)=>{const v=se.v[i],x=x0+j*(bw+2);if(v==null){s+=`<text x="${x+bw/2}" y="${T+ph-6}" text-anchor="middle">n/a</text>`;return}
+   const h=ph*v/max,txt=v.toFixed(dec);s+=bar(x,T+ph-h,bw,h,se.cs?se.cs[i]:se.c);
+   if(bw>=20||n<3)s+=`<text class="val" x="${x+bw/2}" y="${T+ph-h-4}" text-anchor="middle">${txt}</text>`;
+   s+=`<rect class="hit" x="${x-1}" y="${T}" width="${bw+2}" height="${ph}" data-tip="${esc(cat+"\n"+se.n+": "+txt+unit)}"${pick?` data-dept="${esc(cat)}"`:""}/>`});
+  s+=`<text x="${L+gw*i+gw/2}" y="${H-8}" text-anchor="middle">${esc(cat)}</text>`});
+ const label=series.map(se=>se.n+": "+cats.map((c,i)=>c+" "+(se.v[i]??"not shown")).join(", ")).join(". ");
+ return `<svg class="c" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(label)}">${s}</svg>`}
+function line(cats,vals,H=200){const W=590,L=34,T=18,B=26,ph=H-T-B,x=i=>L+50+i*(W-L-100)/(cats.length-1),y=v=>T+ph-ph*v/100;let s="";
+ for(let i=0;i<=4;i++){const yy=y(i*25);s+=`<line x1="${L}" x2="${W}" y1="${yy}" y2="${yy}" stroke="#2A3652"/><text x="${L-6}" y="${yy+4}" text-anchor="end">${i*25}</text>`}
+ s+=`<polyline fill="none" stroke="#35D6E8" stroke-width="2" points="${vals.map((v,i)=>x(i)+","+y(v)).join(" ")}"/>`;
+ vals.forEach((v,i)=>{s+=`<circle cx="${x(i)}" cy="${y(v)}" r="5" fill="#35D6E8" stroke="#121A2E" stroke-width="2"/><text class="val" x="${x(i)}" y="${y(v)-10}" text-anchor="middle">${v}%</text><text x="${x(i)}" y="${H-8}" text-anchor="middle">${esc(cats[i])}</text><rect class="hit" x="${x(i)-40}" y="${T}" width="80" height="${ph}" data-tip="${esc(cats[i]+"\nWeekly use: "+v+"%")}"/>`});
+ return `<svg class="c" viewBox="0 0 ${W} ${H}" role="img" aria-label="Weekly use: ${cats.map((c,i)=>c+" "+vals[i]+" percent").join(", ")}">${s}</svg>`}
+const cell=c=>{const m=String(c).match(/^(.*?)\s*(✓ Met|○ Not yet)$/);if(m)return `${esc(m[1])}<span class="pill ${m[2][0]==="✓"?"met":"notyet"}">${m[2]}</span>`;return c==="Not shown"?`<span class="na">Not shown</span>`:esc(c)};
+const table=(head,body)=>`<div class="scroll"><table><thead><tr>${head.map(h=>`<th>${esc(h)}</th>`).join("")}</tr></thead><tbody>${body.map(r=>`<tr>${r.map(c=>`<td>${cell(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+const by=(k,d=depts(),l=S.level)=>d.map(n=>avg(rows(n,l),k));
+const wavg=k=>avg(dp(),k);
+function empty(){return rows().every(r=>r.completed_pct==null)}
+const PAGES={
+overview(){
+ const e=empty(),base=wavg("baseline_weekly_use_pct"),u30=avg(rows(),"weekly_use_30d_pct"),u90=avg(rows(),"weekly_use_90d_pct");
+ const met=b=>b?"✓ Met":"○ Not yet";
+ const sc=pil().map(p=>[p.department,pc(p.pilot_l1_pass_pct)+"  "+met(p.pilot_l1_pass_pct>=80),pc(p.pilot_weekly_use_pct)+"  "+met(p.pilot_weekly_use_pct>=60),p.quality_before+" to "+p.quality_after+"  "+met(p.quality_after>=p.quality_before),p.minutes_before+" to "+p.minutes_after+" min  "+met(p.minutes_after<p.minutes_before),"0 ✓ Met"]);
+ return kpi("Completed",pc(avg(rows(),"completed_pct")),"of the target group, "+lv())
+ +kpi("Passed assessment",pc(avg(rows(),"pass_pct")),"of those assessed")
+ +kpi("Weekly use after 90 days",pc(u90),"of those who completed")
+ +kpi("Serious data incidents","0","since the pilot began, whole company")
+ +card(6,"Completion by department","Percent of target group. Select a column to filter.",cols(depts(),[{n:"Completed",c:"#35D6E8",v:by("completed_pct")}],{pick:true,h:204}))
+ +card(6,"Weekly AI use over time","Baseline covers all surveyed staff; later points cover those who completed.",e?"<p>Group too small to show.</p>":line(["Baseline","30 days","90 days"],[base,u30,u90],204))
+ +card(12,"Pilot scorecard, week 19","Proposed targets: L1 pass at least 80%, weekly use at least 60%, quality no worse, time lower, no serious incidents."+NOSPLIT(),sc.length?table(["Department","Passed L1","Weekly use","Quality (1 to 5)","Time per task","Serious incidents"],sc):"<p>This department was not in the pilot.</p>")},
+learning(){
+ const lvls=S.level==="All"?LV:[S.level];
+ return card(6,"Enrolled and completed","Percent of target group, "+lv(),legend([{n:"Enrolled",c:"#9AA7BD"},{n:"Completed",c:"#35D6E8"}])+cols(depts(),[{n:"Enrolled",c:"#9AA7BD",v:by("enrolled_pct")},{n:"Completed",c:"#35D6E8",v:by("completed_pct")}],{pick:true,h:226}))
+ +card(6,"Assessment pass rate by level","Percent of those assessed.",cols(lvls,[{n:"Passed",cs:lvls.map(l=>"var(--"+l+")"),v:lvls.map(l=>avg(rows(S.dept,l),"pass_pct"))}],{h:246}))
+ +card(12,"Completion matrix","Percent of target group. Not shown means the group is too small to report without identifying people.",table(["Department",...lvls.map(l=>LN[l])],depts().map(d=>[d,...lvls.map(l=>pc(avg(rows(d,l),"completed_pct")))])))},
+adoption(){
+ const lvls=S.level==="All"?LV:[S.level],ser=[{n:"Baseline (all staff)",c:"#9AA7BD",v:depts().map(d=>X.dept.find(r=>r.department===d).baseline_weekly_use_pct)},{n:"30 days",c:"#1E7F8C",v:by("weekly_use_30d_pct")},{n:"90 days",c:"#35D6E8",v:by("weekly_use_90d_pct")}];
+ return card(12,"Weekly AI use by department","Percent using approved AI tools at least weekly for work, "+lv(),legend(ser)+cols(depts(),ser,{pick:true,wide:true,h:184}))
+ +card(6,"Weekly use after 90 days, by level","Percent of those who completed the level",cols(lvls,[{n:"Weekly use",cs:lvls.map(l=>"var(--"+l+")"),v:lvls.map(l=>avg(rows(S.dept,l),"weekly_use_90d_pct"))}],{h:202}))
+ +card(6,"Working access","Percent of invited people who can sign in to the tools."+NOSPLIT(),cols(depts(),[{n:"Access",c:"#35D6E8",v:dp().map(r=>r.access_pct)}],{pick:true,h:202}))},
+impact(){
+ const p=pil(),ba=(a,b)=>[{n:"Before",c:"#9AA7BD",v:p.map(r=>r[a])},{n:"With AI",c:"#35D6E8",v:p.map(r=>r[b])}],names=p.map(r=>r.department);
+ const none="<p>Work measures cover the pilot departments only: HR, Sales and Finance.</p>";
+ const sv=[{n:"Before training",c:"#9AA7BD",v:dp().map(r=>r.safe_choice_before_pct)},{n:"After training",c:"#35D6E8",v:dp().map(r=>r.safe_choice_after_pct)}];
+ const inc=[{n:"Data mistakes",c:"#35D6E8",v:dp().map(r=>r.data_mistakes_per_100)},{n:"Wrong outputs caught",c:"#9AA7BD",v:dp().map(r=>r.wrong_outputs_caught_per_100)}];
+ return card(6,"Minutes per task, checking included","HR: onboarding plan. Sales: follow-up email. Finance: variance commentary."+NOSPLIT(),p.length?legend(ba())+cols(names,ba("minutes_before","minutes_after"),{max:140,unit:" min",pick:true,h:180}):none)
+ +card(6,"Quality of reviewed work","Average reviewer score, 1 to 5, same checklist before and after."+NOSPLIT(),p.length?legend(ba())+cols(names,ba("quality_before","quality_after"),{max:5,unit:" out of 5",ticks:5,dec:1,pick:true,h:180}):none)
+ +card(6,"Safe choice in a realistic data case","Percent choosing the safe option."+NOSPLIT(),legend(sv)+cols(depts(),sv,{pick:true,h:180}))
+ +card(6,"Reports per 100 active users, weeks 40 to 52","More reports can mean people feel able to speak up."+NOSPLIT(),legend(inc)+cols(depts(),inc,{max:20,unit:" per 100",pick:true,h:180}))}
+};
+function dataTable(){return card(6,"Data behind the filters","Learning and use by department and level",table(["Department","Level","Enrolled","Completed","Passed","Use 30 days","Use 90 days"],rows().map(r=>[r.department,r.level,...["enrolled_pct","completed_pct","pass_pct","weekly_use_30d_pct","weekly_use_90d_pct"].map(k=>pc(r[k]))])))
+ +card(6,"Department measures","Not split by level",table(["Department","Access","Baseline use","Safe before","Safe after","Data mistakes /100","Wrong outputs /100"],dp().map(r=>[r.department,pc(r.access_pct),pc(r.baseline_weekly_use_pct),pc(r.safe_choice_before_pct),pc(r.safe_choice_after_pct),r.data_mistakes_per_100,r.wrong_outputs_caught_per_100])))}
+function slicer(el,key,opts){el.insertAdjacentHTML("beforeend",opts.map(o=>`<button data-k="${key}" data-val="${esc(o)}">${esc(o)}</button>`).join(""))}
+slicer($("#sd"),"dept",["All",...X.depts]);slicer($("#sl"),"level",["All",...LV]);
+$("#tabs").innerHTML=TABS.map(([k,n])=>`<button role="tab" data-tab="${k}">${n}</button>`).join("");
+function render(){
+ $("#tip").style.display="none";
+ $("#page").innerHTML=`<div class="grid p-${S.table?"table":S.tab}">${S.table?dataTable():PAGES[S.tab]()}</div>`;
+ document.querySelectorAll("[data-k]").forEach(b=>b.setAttribute("aria-pressed",S[b.dataset.k]===b.dataset.val));
+ document.querySelectorAll("[data-tab]").forEach(b=>b.setAttribute("aria-selected",S.tab===b.dataset.tab));
+ $("#tbl").setAttribute("aria-pressed",S.table);$("#tbl").textContent=S.table?"Back to charts":"Show data table"}
+document.addEventListener("click",e=>{const t=e.target.closest("[data-k],[data-tab],[data-dept],#tbl");if(!t)return;
+ if(t.id==="tbl")S.table=!S.table;else if(t.dataset.k)S[t.dataset.k]=t.dataset.val;
+ else if(t.dataset.tab){S.tab=t.dataset.tab;S.table=false;try{history.replaceState(null,"","#"+S.tab)}catch(_){}}
+ else S.dept=S.dept===t.dataset.dept?"All":t.dataset.dept;render()});
+document.addEventListener("mousemove",e=>{const t=e.target.dataset&&e.target.dataset.tip,tip=$("#tip");if(!t){tip.style.display="none";return}
+ tip.textContent=t;tip.style.display="block";tip.style.left=Math.min(e.clientX+12,innerWidth-tip.offsetWidth-8)+"px";tip.style.top=(e.clientY+12)+"px"});
+function fit(){const flow=innerWidth<700,r=$("#report");document.body.classList.toggle("flow",flow);if(flow){r.style.transform="";return}
+ const k=Math.min(innerWidth/1280,innerHeight/720);r.style.transform=`translate(${(innerWidth-1280*k)/2}px,${(innerHeight-720*k)/2}px) scale(${k})`}
+addEventListener("resize",fit);fit();
+if(TABS.some(t=>t[0]===location.hash.slice(1)))S.tab=location.hash.slice(1);
+render();
+</script>
+</body>
+</html>
